@@ -29,7 +29,7 @@ jobs:
 
       - name: Build standalone binary
         run: |
-          pyinstaller --onefile --name ado-hierarchy-mcp \
+          pyinstaller --onefile --name orchestrate-epic \
             --collect-all azure.devops \
             --collect-all msrest \
             --collect-all mcp \
@@ -38,17 +38,17 @@ jobs:
       - name: Package artifact
         run: |
           mkdir -p pkg
-          cp dist/ado-hierarchy-mcp pkg/
+          cp dist/orchestrate-epic pkg/
           cp -R skills pkg/skills
-          tar -C pkg -czf ado-hierarchy-mcp-macos-arm64.tar.gz ado-hierarchy-mcp skills
-          shasum -a 256 ado-hierarchy-mcp-macos-arm64.tar.gz | tee sha256.txt
+          tar -C pkg -czf orchestrate-epic-macos-arm64.tar.gz orchestrate-epic skills
+          shasum -a 256 orchestrate-epic-macos-arm64.tar.gz | tee sha256.txt
 
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${{ github.ref_name }}" \
-            ado-hierarchy-mcp-macos-arm64.tar.gz \
+            orchestrate-epic-macos-arm64.tar.gz \
             --title "${{ github.ref_name }}" \
             --generate-notes
 
@@ -58,7 +58,7 @@ jobs:
             echo "### Homebrew formula fields for \`${{ github.ref_name }}\`"
             echo ""
             echo "\`\`\`"
-            echo "url \"https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/ado-hierarchy-mcp-macos-arm64.tar.gz\""
+            echo "url \"https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/orchestrate-epic-macos-arm64.tar.gz\""
             echo "sha256 \"$(cut -d' ' -f1 sha256.txt)\""
             echo "version \"${{ github.ref_name }}\""
             echo "\`\`\`"

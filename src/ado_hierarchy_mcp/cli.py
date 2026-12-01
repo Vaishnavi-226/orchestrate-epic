@@ -1,6 +1,6 @@
 import sys
 
-USAGE = "usage: ado-hierarchy-mcp [serve | setup | doctor]\n  serve   run the MCP server (the default, so existing registrations keep working)\n  setup   check prerequisites, store credentials, install the skills and register the server\n  doctor  check prerequisites only"
+USAGE = "usage: orchestrate-epic [serve | setup | doctor]\n  serve   run the Azure DevOps hierarchy MCP server (the default, so existing registrations keep working)\n  setup   check prerequisites, store credentials, install the skills and register the server\n  doctor  check prerequisites only"
 
 
 def main():

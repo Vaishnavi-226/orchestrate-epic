@@ -3,9 +3,9 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "ado-hierarchy-mcp"
+name = "orchestrate-epic"
 version = "0.2.0"
-description = "Read-only MCP server for Azure DevOps (work items and their Epic > Feature > PBI hierarchy), with a setup command that also installs the orchestrate_epic and duplicate-checks Claude Code skills."
+description = "The orchestrate_epic Claude Code skill (implement an epic's PBIs in parallel, one commit per PBI, one PR), its duplicate-checks companion, and the read-only Azure DevOps hierarchy MCP server it needs, with a setup command that installs all of it."
 requires-python = ">=3.10"
 dependencies = [
     "mcp>=2",
@@ -17,7 +17,8 @@ dependencies = [
 dev = ["pytest"]
 
 [project.scripts]
-ado-hierarchy-mcp = "ado_hierarchy_mcp.cli:main"
+orchestrate-epic = "ado_hierarchy_mcp.cli:main"
+ado-hierarchy-mcp = "ado_hierarchy_mcp.cli:main"  # alias: keeps existing registrations working
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ado_hierarchy_mcp"]

@@ -39,7 +39,7 @@ def _wit():
     org_url, pat = config.load()
     if not org_url or not pat:
         raise ConfigError(
-            "No Azure DevOps credentials found. Run `ado-hierarchy-mcp setup`, or set "
+            "No Azure DevOps credentials found. Run `orchestrate-epic setup`, or set "
             "ADO_ORG_URL (e.g. https://dev.azure.com/your-org) and ADO_PAT "
             "(a personal access token with Work Items: Read) in the server's environment."
         )

@@ -1,4 +1,4 @@
-"""`ado-hierarchy-mcp setup` and `doctor`: check prerequisites, store credentials,
+"""`orchestrate-epic setup` and `doctor`: check prerequisites, store credentials,
 install the bundled Claude Code skills and register the server."""
 
 import filecmp
@@ -32,7 +32,7 @@ def bundled_skills_dir() -> Path | None:
     candidates = [
         here.parent / "_skills",
         here.parents[2] / "skills",
-        Path(sys.executable).resolve().parent.parent / "share" / "ado-hierarchy-mcp" / "skills",
+        Path(sys.executable).resolve().parent.parent / "share" / "orchestrate-epic" / "skills",
     ]
     return next((c for c in candidates if c.is_dir()), None)
 
@@ -110,7 +110,7 @@ def run_preflight(out: Callable[[str], None] = print) -> str | None:
     out(f"  MCP server:   {mcp_server_status(claude_path) if claude_path else 'skipped (claude CLI not found)'}")
 
     cfg = config.config_path()
-    out(f"  config file:  {'found at ' + str(cfg) if cfg.exists() else 'not found: run `ado-hierarchy-mcp setup`'}")
+    out(f"  config file:  {'found at ' + str(cfg) if cfg.exists() else 'not found: run `orchestrate-epic setup`'}")
 
     dest_root = claude_skills_dir()
     for name in SKILL_NAMES:
@@ -138,7 +138,7 @@ def _register_with_claude(claude_path: str, out: Callable[[str], None]) -> None:
         out(f"\nMCP server already registered with Claude ({status}): skipping registration.")
         out(f"  To re-register: claude mcp remove {MCP_SERVER_NAME}, then run setup again.")
         return
-    binary = shutil.which("ado-hierarchy-mcp") or sys.argv[0]
+    binary = shutil.which("orchestrate-epic") or shutil.which("ado-hierarchy-mcp") or sys.argv[0]
     args = [claude_path, "mcp", "add", MCP_SERVER_NAME, "--scope", "user", "--", binary, "serve"]
     out(f"\nRegistering with Claude Code:\n  {' '.join(args)}")
     try:

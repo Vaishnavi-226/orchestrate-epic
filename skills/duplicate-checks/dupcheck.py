@@ -62,6 +62,11 @@ for line in diff.splitlines():
         s, c = int(m.group(1)), int(m.group(2) if m.group(2) is not None else 1)
         new[cur].update(range(s, s + c))
 new = {f: l for f, l in new.items() if f.endswith(".swift") and not excluded(f, "sonar.exclusions")}
+if not new:
+    print("NOT APPLICABLE: no new Swift files under Sources/ between the base and the ref. "
+          "This check only reads Swift code under Sources/, so it says nothing about this change. "
+          "Do not treat this as a clean result.")
+    sys.exit(0)
 
 files = {}
 tf = tarfile.open(fileobj=io.BytesIO(git("archive", ref, "Sources")))

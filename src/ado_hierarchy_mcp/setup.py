@@ -37,8 +37,11 @@ def bundled_skills_dir() -> Path | None:
     return next((c for c in candidates if c.is_dir()), None)
 
 
+_IGNORED = ["__pycache__", ".DS_Store"]  # compiled files and Finder noise are never part of a skill
+
+
 def _same_tree(a: Path, b: Path) -> bool:
-    cmp = filecmp.dircmp(a, b)
+    cmp = filecmp.dircmp(a, b, ignore=filecmp.DEFAULT_IGNORES + _IGNORED)
     if cmp.left_only or cmp.right_only or cmp.funny_files:
         return False
     _, mismatch, errors = filecmp.cmpfiles(a, b, cmp.common_files, shallow=False)
@@ -77,7 +80,7 @@ def install_skills(
             backup = dest_root / f"{name}.bak-{time.strftime('%Y%m%d-%H%M%S')}"
             dest.rename(backup)
             out(f"  {name}: old copy moved to {backup.name}")
-        shutil.copytree(src, dest)
+        shutil.copytree(src, dest, ignore=shutil.ignore_patterns(*_IGNORED))
         out(f"  {name}: installed to {dest}")
         changed.append(name)
     return changed
@@ -132,13 +135,26 @@ def _write_config(path: Path, ask: Callable[[str], str], ask_secret: Callable[[s
     return True
 
 
+def server_binary() -> str:
+    """Absolute path of the command Claude Code should run to start the server.
+
+    The command that is running `setup` is used when it is a real file (this covers a
+    virtual environment that is not on PATH). The path must be absolute because Claude
+    Code starts the server from other directories.
+    """
+    invoked = Path(sys.argv[0])
+    if invoked.is_file():
+        return str(invoked.absolute())
+    return shutil.which("orchestrate-epic") or shutil.which("ado-hierarchy-mcp") or str(invoked)
+
+
 def _register_with_claude(claude_path: str, out: Callable[[str], None]) -> None:
     status = mcp_server_status(claude_path)
     if status != "not registered":
         out(f"\nMCP server already registered with Claude ({status}): skipping registration.")
         out(f"  To re-register: claude mcp remove {MCP_SERVER_NAME}, then run setup again.")
         return
-    binary = shutil.which("orchestrate-epic") or shutil.which("ado-hierarchy-mcp") or sys.argv[0]
+    binary = server_binary()
     args = [claude_path, "mcp", "add", MCP_SERVER_NAME, "--scope", "user", "--", binary, "serve"]
     out(f"\nRegistering with Claude Code:\n  {' '.join(args)}")
     try:

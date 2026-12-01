@@ -89,6 +89,21 @@ def test_changed_skill_is_replaced_only_after_yes_and_backed_up(tmp_path):
     assert len(backups) == 1 and (backups[0] / "SKILL.md").read_text() == "orchestrate_epic v1"
 
 
+def test_compiled_files_are_not_copied_and_do_not_count_as_a_difference(tmp_path):
+    src = make_skills(tmp_path / "src")
+    (src / "duplicate-checks" / "__pycache__").mkdir()
+    (src / "duplicate-checks" / "__pycache__" / "x.cpython-312.pyc").write_bytes(b"\0")
+    dest = tmp_path / "dest"
+    setup.install_skills(src, dest, ask=lambda _: "n", out=lambda _: None)
+    assert not (dest / "duplicate-checks" / "__pycache__").exists()
+
+    # a compiled leftover in the installed copy must not trigger a "differs" prompt
+    (dest / "duplicate-checks" / "__pycache__").mkdir()
+    asked = []
+    changed = setup.install_skills(src, dest, ask=lambda q: asked.append(q) or "y", out=lambda _: None)
+    assert changed == [] and asked == []
+
+
 def test_bundled_skills_found_in_source_checkout():
     found = setup.bundled_skills_dir()
     assert found is not None and (found / "orchestrate_epic" / "SKILL.md").exists()
@@ -129,6 +144,25 @@ def test_register_runs_claude_mcp_add_without_secrets(monkeypatch):
     assert add[0][:5] == ["claude", "mcp", "add", "ado-hierarchy", "--scope"]
     assert add[0][-1] == "serve"
     assert "-e" not in add[0]
+
+
+def test_registered_command_is_an_absolute_path(monkeypatch, tmp_path):
+    script = tmp_path / "bin" / "orchestrate-epic"
+    script.parent.mkdir()
+    script.write_text("#!/bin/sh\n")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("sys.argv", ["bin/orchestrate-epic", "setup"])  # relative, as typed from a venv
+    calls = []
+
+    def run(args, **kwargs):
+        calls.append(args)
+        return SimpleNamespace(stdout="", returncode=0, stderr="")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    setup._register_with_claude("claude", out=lambda _: None)
+    registered = [c for c in calls if c[1:3] == ["mcp", "add"]][0][-2]
+    assert Path(registered).is_absolute()
+    assert Path(registered).samefile(script)
 
 
 # ---- the whole setup, non-interactive -----------------------------------

@@ -16,7 +16,7 @@ Run a local, read-only duplication pre-check on the new code of a branch, then r
 python3 -I ~/.claude/skills/duplicate-checks/dupcheck.py <repo> <ref> <base> [min_tokens] [min_lines]
 ```
 - Run it from outside the repo's working tree if possible; it uses `git archive` and `git diff` by ref, so it does not need a checkout and does not change branches, files or the index. Do not install anything.
-- It reads `sonar-project.properties` (`sonar.exclusions` and `sonar.cpd.exclusions`) when present, scans only `Sources/**/*.swift`, and does NOT count tests.
+- It reads `sonar-project.properties` (`sonar.exclusions` and `sonar.cpd.exclusions`) when present, scans only `Sources/**/*.swift`, and does NOT count tests. **It supports Swift only for now.** On a project with no Swift files under `Sources/` it prints that the check does not apply and exits. Never report that as a clean result: say that the check does not support the project's language.
 - It needs `git` and `python3` only. No build, no test run, no network, nothing is sent to a Sonar server.
 
 ## What it reports
@@ -33,7 +33,7 @@ Per file: how many new lines are duplicated, their line ranges, and which other 
 When the user approves, put ALL dedup changes into ONE new commit, separate from any per-work-item commits and after them, with the subject `AB#<parent-id> - Shared helper: <what was extracted>` (or the repo's own convention) and a short body. Do not amend the work-item commits for this. In a PR description, list this commit in its own section.
 
 ## Calibration (update when more data is available)
-- One data point so far (Allegion unified SDK, Yonomi commands): code before a refactor that moved shared wait-and-cancel code into one helper scored 12.9% (100 tokens / 10 lines) against a Sonar report of about 5% on the PR; after the refactor it scored 0.0%. The check found the right files but does not reproduce Sonar's percentage.
+- One data point so far (one iOS project): code before a refactor that moved shared wait-and-cancel code into one helper scored 12.9% (100 tokens / 10 lines) against a Sonar report of about 5% on the PR; after the refactor it scored 0.0%. The check found the right files but does not reproduce Sonar's percentage.
 - The result is sensitive to the window: the same code scored 12.9%, 9.7% and 0.0% at 100/10, 150/12 and 300/20. Use the default window, and treat results as a ranking and a file list, not a measurement.
 - If the user gives a Sonar report pinned to a commit, run the check on that commit and note how the numbers compare here.
 

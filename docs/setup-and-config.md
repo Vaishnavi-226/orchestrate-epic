@@ -58,5 +58,8 @@ The skill text, `skills/orchestrate_epic/SKILL.md`, has conventions built in tha
 
 ## Troubleshooting
 
+- **`Refusing to load formula … from untrusted tap`.** Homebrew trusts third-party taps only after you say so, once per machine: `brew trust Vaishnavi-226/orchestrate-epic`, then run `brew install orchestrate-epic` again.
+- **`Your Command Line Tools are too outdated`.** Homebrew checks the Xcode Command Line Tools before any install, even for a prebuilt binary like this one. Update them in System Settings, then Software Update (or `sudo softwareupdate -i "<the Command Line Tools label shown by softwareupdate --list>"`), and install again. If you cannot, use the source install.
+- **Updating the Homebrew install.** `brew upgrade orchestrate-epic`, then `orchestrate-epic setup` to refresh the skills. A skill that differs is replaced only if you agree, and the old copy is kept as a backup.
 - **"No matching distribution found for mcp" during install.** Your default `python3` is older than 3.10. Create the environment with a newer one, for example `python3.12 -m venv .venv`.
 - **The server shows as failed in `claude mcp list`.** Run `orchestrate-epic doctor`, and check that the config file exists and the token has the Work Items: Read scope.

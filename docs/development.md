@@ -35,7 +35,7 @@ To try the server without Claude: `npx @modelcontextprotocol/inspector /absolute
 
 ## Releasing and publishing to Homebrew
 
-Status: the release workflow and the formula template exist, but **no release or tap has been published yet**. Until the steps below are done and tested on a clean machine, the install in the README (clone, venv, `setup`) is the supported route.
+Status: release `v0.2.0` and the tap `Vaishnavi-226/homebrew-orchestrate-epic` are published. The binary was built locally, because GitHub's macOS arm64 runner is not available to this account (see step 2). `brew install orchestrate-epic` and `orchestrate-epic doctor` were tested on one Apple-silicon Mac; a test on a clean machine is still open.
 
 **What the workflow does.** Pushing a tag such as `v0.2.0` runs `.github/workflows/release.yml` on a macOS arm64 runner. It runs the tests, builds a standalone binary with PyInstaller, packs it with the `skills/` folder into `orchestrate-epic-macos-arm64.tar.gz`, and creates a GitHub release. The job summary prints the `url`, `sha256` and `version` for the formula.
 
@@ -47,6 +47,18 @@ Status: the release workflow and the formula template exist, but **no release or
 **Steps**
 1. Tag and push: `git tag v0.2.0 && git push origin v0.2.0`.
 2. Watch the Actions run. If it fails, fix the cause, delete the tag (`git tag -d v0.2.0 && git push origin :refs/tags/v0.2.0`) and tag again.
+   - **If the run is cancelled within a second** with the annotation "The configuration 'macos-14-arm64-us-default' is not supported", GitHub's macOS arm64 runner is not available to this account. This happened with `v0.2.0`. Build the tarball on an Apple-silicon Mac instead, from the tagged source, and attach it to the release yourself:
+     ```sh
+     git archive v0.2.0 | tar -x -C build/src && cd build/src
+     python3.12 -m venv ../venv && ../venv/bin/pip install . pyinstaller typer
+     ../venv/bin/pyinstaller --onefile --name orchestrate-epic --collect-all azure.devops \
+       --collect-all msrest --collect-all mcp scripts/pyinstaller_entry.py
+     mkdir ../pkg && cp dist/orchestrate-epic ../pkg/ && cp -R skills ../pkg/skills
+     tar -C ../pkg -czf ../orchestrate-epic-macos-arm64.tar.gz orchestrate-epic skills
+     shasum -a 256 ../orchestrate-epic-macos-arm64.tar.gz
+     gh release create v0.2.0 ../orchestrate-epic-macos-arm64.tar.gz --title v0.2.0 --notes "..."
+     ```
+     Use the printed checksum in the formula. A tarball built this way is not built by CI, so say so in the release notes.
 3. Create the tap repository, named `homebrew-orchestrate-epic` (the `homebrew-` prefix is required). Copy `packaging/homebrew/orchestrate-epic.rb` to `Formula/orchestrate-epic.rb` in it, and fill in the `url`, `sha256` and `version` from the job summary.
 4. On a clean machine, test:
    ```sh

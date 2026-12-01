@@ -172,7 +172,7 @@ def test_setup_aborts_when_token_is_empty(isolated_home, monkeypatch):
 # ---- command line --------------------------------------------------------
 
 def test_unknown_command_prints_usage(monkeypatch, capsys):
-    monkeypatch.setattr("sys.argv", ["ado-hierarchy-mcp", "bogus"])
+    monkeypatch.setattr("sys.argv", ["orchestrate-epic", "bogus"])
     with pytest.raises(SystemExit) as exit_info:
         cli.main()
     assert exit_info.value.code == 2

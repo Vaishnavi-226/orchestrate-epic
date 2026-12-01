@@ -2,19 +2,19 @@
 
 The environment variables ADO_ORG_URL and ADO_PAT win when both are set (this keeps
 existing registrations working). Otherwise the values come from a JSON config file:
-~/.config/ado-hierarchy-mcp/config.json, or the path in ADO_HIERARCHY_MCP_CONFIG.
-`ado-hierarchy-mcp setup` writes that file with owner-only permissions.
+~/.config/orchestrate-epic/config.json, or the path in ORCHESTRATE_EPIC_CONFIG.
+`orchestrate-epic setup` writes that file with owner-only permissions.
 """
 
 import json
 import os
 from pathlib import Path
 
-CONFIG_ENV = "ADO_HIERARCHY_MCP_CONFIG"
+CONFIG_ENV = "ORCHESTRATE_EPIC_CONFIG"
 
 
 def default_config_path() -> Path:
-    return Path.home() / ".config" / "ado-hierarchy-mcp" / "config.json"
+    return Path.home() / ".config" / "orchestrate-epic" / "config.json"
 
 
 def config_path() -> Path:

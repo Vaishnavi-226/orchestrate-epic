@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ado-hierarchy-mcp"
+version = "0.1.0"
+description = "Read-only MCP server for Azure DevOps: read work items and walk their parent/child hierarchy (Epic > Feature > PBI)."
+requires-python = ">=3.10"
+dependencies = [
+    "mcp>=2",
+    "azure-devops",
+    "msrest",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+ado-hierarchy-mcp = "ado_hierarchy_mcp.server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ado_hierarchy_mcp"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

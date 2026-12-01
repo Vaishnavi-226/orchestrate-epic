@@ -6,6 +6,8 @@ from functools import lru_cache
 from azure.devops.connection import Connection
 from msrest.authentication import BasicAuthentication
 
+from ado_hierarchy_mcp import config
+
 HIERARCHY_FORWARD = "System.LinkTypes.Hierarchy-Forward"  # parent -> child
 HIERARCHY_REVERSE = "System.LinkTypes.Hierarchy-Reverse"  # child -> parent
 
@@ -34,11 +36,11 @@ class ConfigError(RuntimeError):
 def _wit():
     """Create the API client lazily so the server can start (and list its tools)
     before credentials are configured."""
-    org_url = os.environ.get("ADO_ORG_URL")
-    pat = os.environ.get("ADO_PAT")
+    org_url, pat = config.load()
     if not org_url or not pat:
         raise ConfigError(
-            "Set ADO_ORG_URL (e.g. https://dev.azure.com/your-org) and ADO_PAT "
+            "No Azure DevOps credentials found. Run `ado-hierarchy-mcp setup`, or set "
+            "ADO_ORG_URL (e.g. https://dev.azure.com/your-org) and ADO_PAT "
             "(a personal access token with Work Items: Read) in the server's environment."
         )
     connection = Connection(base_url=org_url.rstrip("/"), creds=BasicAuthentication("", pat))

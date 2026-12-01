@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ado-hierarchy-mcp"
-version = "0.1.0"
-description = "Read-only MCP server for Azure DevOps: read work items and walk their parent/child hierarchy (Epic > Feature > PBI)."
+version = "0.2.0"
+description = "Read-only MCP server for Azure DevOps (work items and their Epic > Feature > PBI hierarchy), with a setup command that also installs the orchestrate_epic and duplicate-checks Claude Code skills."
 requires-python = ">=3.10"
 dependencies = [
     "mcp>=2",
@@ -17,10 +17,14 @@ dependencies = [
 dev = ["pytest"]
 
 [project.scripts]
-ado-hierarchy-mcp = "ado_hierarchy_mcp.server:main"
+ado-hierarchy-mcp = "ado_hierarchy_mcp.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ado_hierarchy_mcp"]
+
+# Ship the skills inside the installed package so `setup` can find them after `pip install .`.
+[tool.hatch.build.targets.wheel.force-include]
+"skills" = "ado_hierarchy_mcp/_skills"
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

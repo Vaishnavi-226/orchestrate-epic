@@ -1,0 +1,4 @@
+{
+  "org_url": "https://dev.azure.com/your-org",
+  "pat": "a personal access token with Work Items: Read only"
+}

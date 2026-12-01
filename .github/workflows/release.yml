@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install project, test dependencies and build tooling
+        run: |
+          python -m pip install --upgrade pip
+          pip install ".[dev]"
+          pip install pyinstaller
+
+      - name: Run the tests
+        run: python -m pytest
+
+      - name: Build standalone binary
+        run: |
+          pyinstaller --onefile --name ado-hierarchy-mcp \
+            --collect-all azure.devops \
+            --collect-all msrest \
+            --collect-all mcp \
+            scripts/pyinstaller_entry.py
+
+      - name: Package artifact
+        run: |
+          mkdir -p pkg
+          cp dist/ado-hierarchy-mcp pkg/
+          cp -R skills pkg/skills
+          tar -C pkg -czf ado-hierarchy-mcp-macos-arm64.tar.gz ado-hierarchy-mcp skills
+          shasum -a 256 ado-hierarchy-mcp-macos-arm64.tar.gz | tee sha256.txt
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" \
+            ado-hierarchy-mcp-macos-arm64.tar.gz \
+            --title "${{ github.ref_name }}" \
+            --generate-notes
+
+      - name: Write formula details to the job summary
+        run: |
+          {
+            echo "### Homebrew formula fields for \`${{ github.ref_name }}\`"
+            echo ""
+            echo "\`\`\`"
+            echo "url \"https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/ado-hierarchy-mcp-macos-arm64.tar.gz\""
+            echo "sha256 \"$(cut -d' ' -f1 sha256.txt)\""
+            echo "version \"${{ github.ref_name }}\""
+            echo "\`\`\`"
+          } >> "$GITHUB_STEP_SUMMARY"
